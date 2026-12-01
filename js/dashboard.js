@@ -6,30 +6,70 @@ let allData = [];
 const formatNumber = d3.format(",.0f");
 const formatShort = d3.format(".3s");
 
+
 // Load the CSV file
-d3.csv("data/youtube.csv", function(d) {
+d3.csv("data/youtube.csv").then(function(data) {
 
-    return {
-        channel: d.channel,
-        category: d.category,
-        country: d.country,
-        subscribers: +d.subscribers,
-        views: +d.views
-    };
+    // Debugging information
+    console.log("CSV columns:", data.columns);
+    console.table(data);
 
-}).then(function(data) {
+    // Required CSV column names
+    const requiredColumns = [
+        "channel",
+        "category",
+        "country",
+        "subscribers",
+        "views"
+    ];
 
-    allData = data;
+    // Check that the CSV columns are correct
+    const validColumns = requiredColumns.every(
+        column => data.columns.includes(column)
+    );
 
+    if (!validColumns) {
+        throw new Error(
+            "Incorrect CSV column names: " +
+            data.columns.join(", ")
+        );
+    }
+
+    // Convert CSV values into JavaScript objects
+    allData = data.map(d => ({
+
+        channel: (d.channel || "").trim(),
+        category: (d.category || "").trim(),
+        country: (d.country || "").trim(),
+        subscribers: Number(d.subscribers),
+        views: Number(d.views)
+
+    })).filter(d =>
+
+        d.channel !== "" &&
+        d.country !== "" &&
+        Number.isFinite(d.subscribers) &&
+        Number.isFinite(d.views)
+
+    );
+
+    console.log("Processed data:", allData);
+
+    // Check that valid data exists
+    if (allData.length === 0) {
+        throw new Error("No valid CSV data found.");
+    }
+
+    // Display the dashboard
     populateCategories();
     renderDashboard(allData);
 
 }).catch(function(error) {
 
-    console.error("Error loading CSV:", error);
+    console.error("Dashboard error:", error);
 
     d3.select("#data-status")
-        .text("Unable to load the CSV data.");
+        .text("Data error: " + error.message);
 
 });
 
@@ -104,17 +144,22 @@ d3.select("#reset-filters")
     .on("click", resetFilters);
 
 
-// Update dashboard
+// Update the entire dashboard
 function renderDashboard(data) {
 
+    // Update overview cards
     updateKPIs(data);
+
+    // Update statistics table
     updateTable(data);
 
+    // Update D3 charts
     drawBarChart(data);
     drawDonutChart(data);
     drawCountryChart(data);
     drawScatterChart(data);
 
+    // Display number of matching channels
     d3.select("#data-status")
         .text(`${data.length} channels displayed`);
 
@@ -128,7 +173,8 @@ function updateKPIs(data) {
     d3.select("#total-channels")
         .text(data.length);
 
-    // Total subscribers
+
+    // Calculate total subscribers
     const totalSubscribers = d3.sum(
         data,
         d => d.subscribers
@@ -137,6 +183,7 @@ function updateKPIs(data) {
     d3.select("#total-subscribers")
         .text(formatShort(totalSubscribers));
 
+
     // Count channels in each country
     const countries = d3.rollups(
         data,
@@ -144,12 +191,18 @@ function updateKPIs(data) {
         d => d.country
     );
 
+
+    // Sort countries by number of channels
     countries.sort((a, b) => b[1] - a[1]);
 
+
+    // Find the country with the most channels
     const topCountry = countries.length > 0
         ? countries[0][0]
         : "N/A";
 
+
+    // Country flags
     const flags = {
         "Canada": "🇨🇦",
         "United States": "🇺🇸",
@@ -159,6 +212,8 @@ function updateKPIs(data) {
         "Japan": "🇯🇵"
     };
 
+
+    // Display the top country
     d3.select("#top-country")
         .text(
             (flags[topCountry] || "") +
@@ -171,23 +226,30 @@ function updateKPIs(data) {
 // Update statistics table
 function updateTable(data) {
 
+    // Sort channels by subscriber count
     const sortedData = [...data].sort(
         (a, b) => b.subscribers - a.subscribers
     );
 
+
+    // Create table rows
     const rows = d3.select("#channel-table")
         .selectAll("tr")
         .data(sortedData)
         .join("tr");
 
+
+    // Create table cells
     rows.selectAll("td")
         .data((d, i) => [
+
             i + 1,
             d.channel,
             d.country,
             d.category,
             formatNumber(d.subscribers),
             formatNumber(d.views)
+
         ])
         .join("td")
         .text(d => d);
