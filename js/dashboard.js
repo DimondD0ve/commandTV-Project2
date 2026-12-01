@@ -7,8 +7,7 @@ const formatNumber = d3.format(",.0f");
 const formatShort = d3.format(".3s");
 
 
-// Load the CSV file
-d3.csv("data/youtube.csv").then(function(data) {
+d3.csv("./data/youtube.csv?v=3").then(function(data) {
 
     // Debugging information
     console.log("CSV columns:", data.columns);
