@@ -1,0 +1,243 @@
+
+/* Command TV Brand Colours */
+:root {
+    --purple: #3B118D;
+    --pink: #B21665;
+    --light-purple: #EDE5F8;
+    --light-pink: #F8E4EE;
+    --background: #F6F4FA;
+    --white: #FFFFFF;
+}
+
+/* General Page Styling */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--background);
+    font-family: 'Lato', sans-serif;
+    color: var(--purple);
+}
+
+/* Typography */
+h1, h2, h3 {
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+h3 {
+    font-size: 19px;
+}
+
+/* Header */
+.ctv-header {
+    background-color: var(--purple);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    padding: 25px;
+}
+
+.ctv-logo {
+    width: 100px;
+    height: auto;
+}
+
+/* Navigation */
+.ctv-nav {
+    background-color: var(--white);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 15px;
+    border-bottom: 3px solid var(--pink);
+}
+
+.ctv-nav a {
+    color: var(--purple);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.ctv-nav a:hover {
+    color: var(--pink);
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+    background-color: var(--white);
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--light-purple);
+    box-shadow: 0 3px 10px rgba(59, 17, 141, 0.08);
+    height: 100%;
+}
+
+/* KPI Cards */
+.kpi-card {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    border-left: 5px solid var(--pink);
+    box-shadow: 0 3px 10px rgba(59, 17, 141, 0.08);
+    text-align: center;
+    height: 100%;
+}
+
+.kpi-card i {
+    font-size: 30px;
+    color: var(--pink);
+    margin-bottom: 12px;
+}
+
+.kpi-card p {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+/* Buttons */
+.ctv-button {
+    background-color: var(--pink);
+    color: var(--white);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ctv-button:hover {
+    background-color: var(--purple);
+}
+
+.reset-button {
+    background-color: var(--white);
+    color: var(--purple);
+    border: 1px solid var(--purple);
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.reset-button:hover {
+    background-color: var(--light-purple);
+}
+
+/* Form Inputs */
+.form-control,
+.form-select {
+    border: 1px solid #C5B3DF;
+    border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px var(--light-pink);
+}
+
+#data-status {
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+/* Charts */
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: 'Bodoni Moda', serif;
+}
+
+svg text {
+    fill: var(--purple);
+}
+
+.axis path,
+.axis line {
+    stroke: var(--purple);
+}
+
+.chart-tooltip {
+    position: absolute;
+    background-color: var(--purple);
+    color: var(--white);
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Statistics Table */
+.table thead th {
+    background-color: var(--purple);
+    color: var(--white);
+}
+
+.table td {
+    color: var(--purple);
+    vertical-align: middle;
+}
+
+/* Footer */
+.ctv-footer {
+    background-color: var(--purple);
+    color: var(--white);
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.ctv-footer p {
+    margin: 5px;
+}
+
+/* Mobile Layout */
+@media screen and (max-width: 768px) {
+
+    .ctv-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .ctv-header h1 {
+        font-size: 22px;
+    }
+
+    .ctv-nav {
+        gap: 15px;
+    }
+
+    .kpi-card p {
+        font-size: 24px;
+    }
+
+    .dashboard-card {
+        padding: 15px;
+    }
+
+    .ctv-button,
+    .reset-button {
+        margin-top: 5px;
+    }
+}

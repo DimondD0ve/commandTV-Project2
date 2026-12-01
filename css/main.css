@@ -1,0 +1,85 @@
+:root {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background-color: #fefafb;
+  color: #11268D;
+}
+.active {
+  display: block;
+}
+header {
+  height: 200px;
+}
+p {
+  font-size: 1rem;
+  font-family: "Lato", sans-serif;
+}
+pre {
+  text-align: left;
+}
+h1 {
+  font-size: 40px;
+}
+h2 {
+  font-size: 36px;
+}
+h3 {
+  font-size: 30px;
+}
+h1, h2, h3, h4, h5 {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  margin: 0;
+  /* padding-bottom: 0.4rem; */
+}
+ul, li {
+  list-style: none;
+  padding: 0;
+}
+a {
+  text-decoration: none;
+}
+.ctv-logo-container {
+  max-height: 100%;
+  overflow: hidden;
+}
+.ctv-logo {
+  object-fit: contain;
+  transform: scale(1.8);
+}
+.nav-group {
+  margin-bottom: 1.6rem;
+}
+.navbar-nav .nav-link.active {
+  background-color: #cbe1f6;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.nav-item {
+  padding-left: 0.4rem;
+  font-size: 18px;
+}
+.nav-btn {
+  text-align: start;
+  padding: 0.2rem 0.4rem;
+  width: 100%;
+}
+.library-section {
+  display: none;
+  margin: 1rem 1.8rem;
+}
+.section-heading {
+  text-align: center;
+  margin-bottom: 1.6rem;
+}
+
+.library-section.active {
+  display: block;
+}
+footer {
+  height: 100px;
+  background-color: #e1cbf6;
+}
+
