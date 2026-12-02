@@ -3,8 +3,11 @@
 let allData = [];
 
 // Format large numbers
+// Format large numbers
 const formatNumber = d3.format(",.0f");
-const formatShort = d3.format(".3s");
+
+const formatShort = value =>
+    d3.format(".3s")(value).replace("G", "B");
 
 
 let monthlyData = [], monthlyNames = [];
@@ -33,7 +36,7 @@ Promise.all([loadCSV('data/top_100_youtubers.csv'), loadCSV('data/avg_view_every
     d3.select('#data-status').text('Data error: '+error.message);
 });
 
-// Populate the category dropdown
+
 function populateCategories() {
 
     const categories = [
@@ -51,7 +54,7 @@ function populateCategories() {
 }
 
 
-// Apply filters
+
 function applyFilters() {
 
     const search = d3.select("#search-input")
@@ -81,7 +84,7 @@ function applyFilters() {
 }
 
 
-// Reset filters
+
 function resetFilters() {
 
     d3.select("#search-input")
@@ -95,7 +98,7 @@ function resetFilters() {
 }
 
 
-// Connect buttons to functions
+
 d3.select("#apply-filters")
     .on("click", applyFilters);
 
@@ -103,7 +106,7 @@ d3.select("#reset-filters")
     .on("click", resetFilters);
 
 
-// Update the entire dashboard
+
 function renderDashboard(data) {
 
     // Update overview cards
