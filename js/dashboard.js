@@ -1,39 +1,159 @@
+
 // Store the original dataset
 let allData = [];
 
-// Format large numbers
+
+const countryNames = {
+    US: "United States",
+    CA: "Canada",
+    IN: "India",
+    GB: "United Kingdom",
+    BR: "Brazil",
+    JP: "Japan",
+    KR: "South Korea",
+    MX: "Mexico",
+    RU: "Russia",
+    AU: "Australia",
+    DE: "Germany",
+    FR: "France",
+    ES: "Spain",
+    ID: "Indonesia",
+    TH: "Thailand",
+    PH: "Philippines",
+    PK: "Pakistan",
+    SA: "Saudi Arabia",
+    AR: "Argentina",
+    CO: "Colombia",
+    VN: "Vietnam",
+    TR: "Turkey",
+    SE: "Sweden",
+    IT: "Italy",
+    NL: "Netherlands"
+};
+
+
 const formatNumber = d3.format(",.0f");
 
 const formatShort = value =>
     d3.format(".3s")(value).replace("G", "B");
 
-let monthlyData = [], monthlyNames = [];
-const quarters = ['Income q1','Income q2','Income q3','Income q4'];
-const buttons = d3.selectAll('#apply-filters, #reset-filters');
-buttons.property('disabled', true);
+
+
+let monthlyData = [];
+let monthlyNames = [];
+
+// Quarterly income
+const quarters = [
+    "Income q1",
+    "Income q2",
+    "Income q3",
+    "Income q4"
+];
+
+// Disable buttons until data is loaded
+const buttons = d3.selectAll(
+    "#apply-filters, #reset-filters"
+);
+
+buttons.property("disabled", true);
+
+
+// Load CSV files
 async function loadCSV(path) {
-    return d3.csvParse((await d3.text(path, {cache: 'no-cache'})).trimStart());
+
+    const text = await d3.text(path, {
+        cache: "no-cache"
+    });
+
+    return d3.csvParse(text.trimStart());
+
 }
-Promise.all([loadCSV('data/top_100_youtubers.csv'), loadCSV('data/avg_view_every_month.csv')])
+
+
+// Load both datasets
+Promise.all([
+    loadCSV("data/top_100_youtubers.csv"),
+    loadCSV("data/avg_view_every_month.csv")
+])
+
 .then(([channels, months]) => {
+
+    // Prepare channel data
     allData = channels.map(d => ({
-        channel: d.ChannelName.trim(), category: d.Category.trim(),
-        country: d.Country.trim(), subscribers: Number(d.followers), views: Number(d.Views),
+
+        channel: d.ChannelName.trim(),
+
+        category: d.Category.trim(),
+
+        country: d.Country.trim(),
+
+        subscribers: Number(d.followers),
+
+        views: Number(d.Views),
+
         income: quarters.map(q => Number(d[q]))
-    })).filter(d => d.channel && d.category && d.country && [d.subscribers,d.views,...d.income].every(n=>Number.isFinite(n)&&n>=0));
-    if (!allData.length) throw new Error('No valid channels found');
-    monthlyNames = months.columns.filter(c=>c !== 'Month');
-    monthlyData = months.map(d=>({month:Number(d.Month.split('/')[0]), values:monthlyNames.map(n=>Number(d[n]))})).sort((a,b)=>a.month-b.month);
+
+    })).filter(d =>
+
+        d.channel &&
+        d.category &&
+        d.country &&
+
+        [
+            d.subscribers,
+            d.views,
+            ...d.income
+        ].every(n => Number.isFinite(n) && n >= 0)
+
+    );
+
+    // Check for valid data
+    if (!allData.length) {
+        throw new Error("No valid channels found");
+    }
+
+    // Get monthly channel names
+    monthlyNames = months.columns.filter(
+        c => c !== "Month"
+    );
+
+    // Prepare monthly data
+    monthlyData = months.map(d => ({
+
+        month: Number(d.Month.split("/")[0]),
+
+        values: monthlyNames.map(
+            name => Number(d[name])
+        )
+
+    })).sort((a, b) => a.month - b.month);
+
+    
     populateCategories();
+
+    
     drawMonthlyChart(monthlyData, monthlyNames);
+
+    // Display dashboard
     renderDashboard(allData);
-    buttons.property('disabled', false);
-}).catch(error => {
+
+
+    buttons.property("disabled", false);
+
+})
+
+
+.catch(error => {
+
     console.error(error);
-    d3.select('#data-status').text('Data error: '+error.message);
+
+    d3.select("#data-status")
+        .text("Data error: " + error.message);
+
 });
 
 
+// Populate category dropdown
 function populateCategories() {
 
     const categories = [
@@ -51,7 +171,7 @@ function populateCategories() {
 }
 
 
-
+// Apply filters
 function applyFilters() {
 
     const search = d3.select("#search-input")
@@ -81,7 +201,7 @@ function applyFilters() {
 }
 
 
-
+// Reset filters
 function resetFilters() {
 
     d3.select("#search-input")
@@ -103,109 +223,90 @@ d3.select("#reset-filters")
     .on("click", resetFilters);
 
 
-
+// Update the entire dashboard
 function renderDashboard(data) {
 
-    // Update overview cards
+    
     updateKPIs(data);
 
-    // Update statistics table
     updateTable(data);
 
-    // Update D3 charts
+  
     drawBarChart(data);
+
     drawDonutChart(data);
+
     drawCountryChart(data);
+
     drawScatterChart(data);
+
     drawIncomeChart(data);
 
-    // Display number of matching channels
+  
     d3.select("#data-status")
-        .text(`${data.length} channels displayed. Monthly views always show the five supplied channels.`);
+        .text(
+            `${data.length} channels displayed. ` +
+            "Monthly views always show the five supplied channels."
+        );
 
 }
-//function KPIS 
+
+
 
 function updateKPIs(data) {
 
-    // Total number of channels
     d3.select("#total-channels")
         .text(data.length);
 
 
-    // Calculate total subscribers
     const totalSubscribers = d3.sum(
         data,
         d => d.subscribers
     );
 
-    // Display subscribers using K, M and B
-    d3.select("#total-subscribers")
-        .text(
-            formatShort(totalSubscribers)
-        );
 
+    d3.select("#total-subscribers")
+        .text(formatShort(totalSubscribers));
 
     // Count channels in each country
     const countries = d3.rollups(
-
         data,
-
         values => values.length,
-
         d => d.country
-
     );
 
 
-    // Sort countries by channel count
-    countries.sort(
-        (a, b) => b[1] - a[1]
-    );
+    countries.sort((a, b) => b[1] - a[1]);
 
-
-    // Find the country with the most channels
+    // Find country with the most channels
     const topCountry = countries.length > 0
-
         ? countries[0][0]
-
         : "N/A";
 
 
-    // Convert country code to full name
     const countryName =
         countryNames[topCountry] || topCountry;
 
-
-    // Display top country
     d3.select("#top-country")
         .text(countryName);
 
 }
 
 
-/* ========================================
-   UPDATE STATISTICS TABLE
-======================================== */
-
+// Update statistics table
 function updateTable(data) {
 
-    // Sort channels by subscriber count
     const sortedData = [...data].sort(
-
         (a, b) => b.subscribers - a.subscribers
-
     );
 
 
-    // Create table rows
     const rows = d3.select("#channel-table")
         .selectAll("tr")
         .data(sortedData)
         .join("tr");
 
-
-    // Create table cells
+   
     rows.selectAll("td")
         .data((d, i) => [
 
