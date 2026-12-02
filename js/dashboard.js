@@ -124,9 +124,8 @@ function renderDashboard(data) {
         .text(`${data.length} channels displayed. Monthly views always show the five supplied channels.`);
 
 }
+//function KPIS 
 
-
-// Update KPI cards
 function updateKPIs(data) {
 
     // Total number of channels
@@ -140,56 +139,62 @@ function updateKPIs(data) {
         d => d.subscribers
     );
 
+    // Display subscribers using K, M and B
     d3.select("#total-subscribers")
-        .text(formatShort(totalSubscribers));
+        .text(
+            formatShort(totalSubscribers)
+        );
 
 
     // Count channels in each country
     const countries = d3.rollups(
+
         data,
-        v => v.length,
+
+        values => values.length,
+
         d => d.country
+
     );
 
 
-    // Sort countries by number of channels
-    countries.sort((a, b) => b[1] - a[1]);
+    // Sort countries by channel count
+    countries.sort(
+        (a, b) => b[1] - a[1]
+    );
 
 
     // Find the country with the most channels
     const topCountry = countries.length > 0
+
         ? countries[0][0]
+
         : "N/A";
 
 
-    // Country flags
-    const flags = {
-        "CA": "🇨🇦", "US": "🇺🇸", "IN": "🇮🇳", "GB": "🇬🇧", "BR": "🇧🇷", "JP": "🇯🇵",
-        "Canada": "🇨🇦",
-        "United States": "🇺🇸",
-        "India": "🇮🇳",
-        "United Kingdom": "🇬🇧",
-        "Brazil": "🇧🇷",
-        "Japan": "🇯🇵"
-    };
+    // Convert country code to full name
+    const countryName =
+        countryNames[topCountry] || topCountry;
 
 
-    // Display the top country
+    // Display top country
     d3.select("#top-country")
-        .text(
-            (flags[topCountry] || "") +
-            " " + topCountry
-        );
+        .text(countryName);
 
 }
 
 
-// Update statistics table
+/* ========================================
+   UPDATE STATISTICS TABLE
+======================================== */
+
 function updateTable(data) {
 
     // Sort channels by subscriber count
     const sortedData = [...data].sort(
+
         (a, b) => b.subscribers - a.subscribers
+
     );
 
 
@@ -205,10 +210,15 @@ function updateTable(data) {
         .data((d, i) => [
 
             i + 1,
+
             d.channel,
-            d.country,
+
+            countryNames[d.country] || d.country,
+
             d.category,
+
             formatNumber(d.subscribers),
+
             formatNumber(d.views)
 
         ])
