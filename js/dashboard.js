@@ -1,14 +1,11 @@
-
 // Store the original dataset
 let allData = [];
 
-// Format large numbers
 // Format large numbers
 const formatNumber = d3.format(",.0f");
 
 const formatShort = value =>
     d3.format(".3s")(value).replace("G", "B");
-
 
 let monthlyData = [], monthlyNames = [];
 const quarters = ['Income q1','Income q2','Income q3','Income q4'];
