@@ -7,71 +7,31 @@ const formatNumber = d3.format(",.0f");
 const formatShort = d3.format(".3s");
 
 
-d3.csv("./data/youtube.csv?v=3").then(function(data) {
-
-    // Debugging information
-    console.log("CSV columns:", data.columns);
-    console.table(data);
-
-    // Required CSV column names
-    const requiredColumns = [
-        "channel",
-        "category",
-        "country",
-        "subscribers",
-        "views"
-    ];
-
-    // Check that the CSV columns are correct
-    const validColumns = requiredColumns.every(
-        column => data.columns.includes(column)
-    );
-
-    if (!validColumns) {
-        throw new Error(
-            "Incorrect CSV column names: " +
-            data.columns.join(", ")
-        );
-    }
-
-    // Convert CSV values into JavaScript objects
-    allData = data.map(d => ({
-
-        channel: (d.channel || "").trim(),
-        category: (d.category || "").trim(),
-        country: (d.country || "").trim(),
-        subscribers: Number(d.subscribers),
-        views: Number(d.views)
-
-    })).filter(d =>
-
-        d.channel !== "" &&
-        d.country !== "" &&
-        Number.isFinite(d.subscribers) &&
-        Number.isFinite(d.views)
-
-    );
-
-    console.log("Processed data:", allData);
-
-    // Check that valid data exists
-    if (allData.length === 0) {
-        throw new Error("No valid CSV data found.");
-    }
-
-    // Display the dashboard
+let monthlyData = [], monthlyNames = [];
+const quarters = ['Income q1','Income q2','Income q3','Income q4'];
+const buttons = d3.selectAll('#apply-filters, #reset-filters');
+buttons.property('disabled', true);
+async function loadCSV(path) {
+    return d3.csvParse((await d3.text(path, {cache: 'no-cache'})).trimStart());
+}
+Promise.all([loadCSV('data/top_100_youtubers.csv'), loadCSV('data/avg_view_every_month.csv')])
+.then(([channels, months]) => {
+    allData = channels.map(d => ({
+        channel: d.ChannelName.trim(), category: d.Category.trim(),
+        country: d.Country.trim(), subscribers: Number(d.followers), views: Number(d.Views),
+        income: quarters.map(q => Number(d[q]))
+    })).filter(d => d.channel && d.category && d.country && [d.subscribers,d.views,...d.income].every(n=>Number.isFinite(n)&&n>=0));
+    if (!allData.length) throw new Error('No valid channels found');
+    monthlyNames = months.columns.filter(c=>c !== 'Month');
+    monthlyData = months.map(d=>({month:Number(d.Month.split('/')[0]), values:monthlyNames.map(n=>Number(d[n]))})).sort((a,b)=>a.month-b.month);
     populateCategories();
+    drawMonthlyChart(monthlyData, monthlyNames);
     renderDashboard(allData);
-
-}).catch(function(error) {
-
-    console.error("Dashboard error:", error);
-
-    d3.select("#data-status")
-        .text("Data error: " + error.message);
-
+    buttons.property('disabled', false);
+}).catch(error => {
+    console.error(error);
+    d3.select('#data-status').text('Data error: '+error.message);
 });
-
 
 // Populate the category dropdown
 function populateCategories() {
@@ -157,10 +117,11 @@ function renderDashboard(data) {
     drawDonutChart(data);
     drawCountryChart(data);
     drawScatterChart(data);
+    drawIncomeChart(data);
 
     // Display number of matching channels
     d3.select("#data-status")
-        .text(`${data.length} channels displayed`);
+        .text(`${data.length} channels displayed. Monthly views always show the five supplied channels.`);
 
 }
 
@@ -203,6 +164,7 @@ function updateKPIs(data) {
 
     // Country flags
     const flags = {
+        "CA": "🇨🇦", "US": "🇺🇸", "IN": "🇮🇳", "GB": "🇬🇧", "BR": "🇧🇷", "JP": "🇯🇵",
         "Canada": "🇨🇦",
         "United States": "🇺🇸",
         "India": "🇮🇳",
